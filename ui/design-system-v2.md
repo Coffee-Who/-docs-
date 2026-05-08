@@ -1,7 +1,7 @@
 # Coffee-Who Industrial Portal UI System V3
 
 > **用途：** 本文件為所有 AI 網頁生成、Dashboard 設計、Portal 系統開發的最高 UI 規範。
-> **最終目標：** 確保所有生成畫面呈現「工業級 3D 列印設備控制 Portal」，具備高資訊密度與工程系統感。
+> **最終目標：** 確保所有生成畫面呈現「工業級  Portal」，具備高資訊密度與工程系統感。
 
 ---
 
@@ -92,6 +92,9 @@
 - **響應式設計：** 網頁必須同時兼容 **電腦 (Desktop)** 與 **手機 (Mobile)** 瀏覽。
 - **部署環境：** 預計部署於 GitHub Pages，代碼應簡潔且資源路徑正確。
 - **動畫限制：** 僅限 `transition: 200ms–300ms`。禁止大型漂浮、Glow 或 3D 複雜特效。
+- **開發框架： 採用 Streamlit 進行快速原型與 Portal 開發。
+- **部署環境： 程式碼託管於 GitHub，並透過 Streamlit Community Cloud (streamlit.io) 進行自動化部署。
+- **版本控制： 所有 UI 改動必須提交至 GitHub 主分支，確保部署環境與本地端代碼同步。
 
 ---
 
@@ -110,3 +113,26 @@
 - **優先維持一致性**：所有組件必須符合上述色值與結構。
 - **衝突處理**：若具體需求與本規範衝突，**以本規範為準**。
 - **工業感確保**：檢查畫面是否具備「控制台」的厚重專業感，而非「應用程式」的輕快感。
+
+## 10. 數據架構與同步 (Data & Sync)
+核心技術： 本系統採用 Firebase 作為數據中樞，確保在 Streamlit 框架下實現跨設備同步。
+
+實時同步機制 (Streamlit Persistence)：
+
+由於 Streamlit 的特性，必須結合 st.session_state 與 Firebase 監聽器。
+
+強制要求： 當 Firebase 中的資料發生變動（例如機台溫度改變），必須能觸發 Streamlit 介面更新，確保手機端與電腦端顯示的數值保持一致。
+
+跨平台同步流：
+
+資料源： 所有狀態儲存於 Firebase Firestore。
+
+手機端操作： 用戶在手機上點擊「開始任務」，直接寫入 Firebase。
+
+電腦端反應： 電腦端 Streamlit 藉由監聽 Firebase 變動，自動刷新 Dashboard 顯示任務已開始。
+
+安全與金鑰管理：
+
+Firebase 的憑證（API Keys）嚴禁 直接寫在程式碼中。
+
+必須配置於 Streamlit Cloud 的 Secrets 管理介面，並透過 st.secrets 調用。
